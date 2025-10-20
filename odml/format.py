@@ -40,7 +40,8 @@ class Format(object):
 
     def map(self, name):
         """ Maps an odml name to a python name """
-        return self._map.get(name, name)
+        """TODO: Implement this function"""
+        pass
 
     @property
     def map_keys(self):
@@ -51,6 +52,7 @@ class Format(object):
         """ Maps a python name to a odml rdf namespace """
         return self._rdf_map.get(name, name)
 
+    @property
     @property
     def rdf_map_keys(self):
         """Returns all keys of the current odML format RDF map dict"""
