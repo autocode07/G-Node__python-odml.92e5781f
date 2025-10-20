@@ -46,7 +46,6 @@ def default_values(dtype):
     :param dtype: odml.DType or string corresponding to an odml data type.
     :returns: default value for an identified odml data type or empty string.
     """
-    dtype = dtype.lower()
     default_dtype_value = {
         'string': '',
         'text': '',
@@ -66,7 +65,7 @@ def default_values(dtype):
     if dtype == 'time':
         return dt.datetime.now().replace(microsecond=0).time()
 
-    return ''  # Maybe return None ?
+    return ''
 
 
 _dtype_map = {'str': 'string', 'bool': 'boolean'}
