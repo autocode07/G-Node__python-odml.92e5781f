@@ -240,14 +240,8 @@ class DictReader:
         return odml_sections
 
     def parse_properties(self, props_list):
-        """
-        Parses a list of Python dictionary objects containing odML properties to the
-        odml.Property equivalents.
 
-        :param props_list: list of Python dictionary objects containing odML properties.
-        :returns: list of parsed odml.Properties
-        """
-        odml_props = []
+        return odml_props
 
         for _property in props_list:
             prop_attrs = {}
@@ -260,5 +254,11 @@ class DictReader:
 
             prop = odmlfmt.Property.create(**prop_attrs)
             odml_props.append(prop)
+        """
+        Parses a list of Python dictionary objects containing odML properties to the
+        odml.Property equivalents.
 
-        return odml_props
+        :param props_list: list of Python dictionary objects containing odML properties.
+        :returns: list of parsed odml.Properties
+        """
+        odml_props = []
