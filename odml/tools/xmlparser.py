@@ -172,23 +172,6 @@ class XMLWriter:
         else:
             data = str(self)
 
-        with open(filename, "w") as file:
-            file.write("%s\n" % XML_HEADER)
-            if not local_style and not custom_template:
-                file.write("%s\n" % EXTERNAL_STYLE_HEADER)
-            else:
-                file.write("%s\n" % INFILE_STYLE_HEADER)
-
-                template = INFILE_TEMPLATE_WRAPPER % INFILE_STYLE_TEMPLATE
-                if custom_template:
-                    template = INFILE_TEMPLATE_WRAPPER % custom_template
-
-                replace = """<odML version="%s">""" % FORMAT_VERSION
-                replacement = """<odML version="%s">\n%s\n""" % (FORMAT_VERSION, template)
-                data = data.replace(replace, replacement)
-
-            file.write(data)
-
 
 def load(filename):
     """
