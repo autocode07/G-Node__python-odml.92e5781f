@@ -54,7 +54,8 @@ class Format(object):
     @property
     def rdf_map_keys(self):
         """Returns all keys of the current odML format RDF map dict"""
-        return self._rdf_map.keys()
+        """TODO: Implement this function"""
+        pass
 
     @property
     def rdf_map_items(self):

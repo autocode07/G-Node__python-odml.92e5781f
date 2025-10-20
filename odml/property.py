@@ -43,7 +43,7 @@ def odml_tuple_import(t_count, new_value):
 
 
 @allow_inherit_docstring
-class BaseProperty(base.BaseObject):
+class BaseProperty():
     """
     An odML Property.
 
