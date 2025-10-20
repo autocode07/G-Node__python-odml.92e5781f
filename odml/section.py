@@ -118,19 +118,6 @@ class BaseSection(base.Sectionable):
         """
         return self._id
 
-    def new_id(self, oid=None):
-        """
-        new_id sets the id of the current object to a RFC 4122 compliant UUID.
-        If an id was provided, it is assigned if it is RFC 4122 UUID format compliant.
-        If no id was provided, a new UUID is generated and assigned.
-
-        :param oid: UUID string as specified in RFC 4122.
-        """
-        if oid is not None:
-            self._id = str(uuid.UUID(oid))
-        else:
-            self._id = str(uuid.uuid4())
-
     @property
     def name(self):
         """
@@ -246,10 +233,6 @@ class BaseSection(base.Sectionable):
             new_value = None
         self._definition = new_value
 
-    @definition.deleter
-    def definition(self):
-        del self._definition
-
     @property
     def reference(self):
         """
@@ -296,23 +279,6 @@ class BaseSection(base.Sectionable):
         """
         return self._parent
 
-    @parent.setter
-    def parent(self, new_parent):
-        if new_parent is None and self._parent is None:
-            return
-        elif new_parent is None and self._parent is not None:
-            self._parent.remove(self)
-            self._parent = None
-        elif self._validate_parent(new_parent):
-            if self._parent is not None:
-                self._parent.remove(self)
-            self._parent = new_parent
-            self._parent.append(self)
-        else:
-            raise ValueError(
-                "odml.Section.parent: passed value is not of consistent type!"
-                "\nodml.Document or odml.Section expected")
-
     def _validate_parent(self, new_parent):
         """
         Checks whether a provided object is a valid odml.Section or odml.Document..
@@ -320,9 +286,8 @@ class BaseSection(base.Sectionable):
         :param new_parent: object to check whether it is an odml.Section or odml.Document.
         :returns: Boolean whether the object is an odml.Section, odml.Document or not.
         """
-        if isinstance(new_parent, (BaseDocument, BaseSection)):
-            return True
-        return False
+        """TODO: Implement this function"""
+        pass
 
     def get_repository(self):
         """
@@ -487,79 +452,6 @@ class BaseSection(base.Sectionable):
             raise ValueError("odml.Section.contains:"
                              "Section or Property object expected.")
 
-    def merge_check(self, source_section, strict=True):
-        """
-        Recursively checks whether a source Section and all its children can be merged
-        with self and all its children as destination and raises a ValueError if any of
-        the Section attributes definition and reference differ in source and destination.
-
-        :param source_section: an odML Section.
-        :param strict: If True, definition and reference attributes of any merged Sections
-                       as well as most attributes of merged Properties on the same
-                       tree level in source and destination have to be identical.
-        """
-        if strict and self.definition is not None and source_section.definition is not None:
-            self_def = ''.join(map(str.strip, self.definition.split())).lower()
-            other_def = ''.join(map(str.strip, source_section.definition.split())).lower()
-            if self_def != other_def:
-                raise ValueError(
-                    "odml.Section.merge: src and dest definitions do not match!")
-
-        if strict and self.reference is not None and source_section.reference is not None:
-            self_ref = ''.join(map(str.strip, self.reference.lower().split()))
-            other_ref = ''.join(map(str.strip, source_section.reference.lower().split()))
-            if self_ref != other_ref:
-                raise ValueError(
-                    "odml.Section.merge: src and dest references are in conflict!")
-
-        # Check all the way down the rabbit hole / Section tree.
-        for obj in source_section:
-            mine = self.contains(obj)
-            if mine is not None:
-                mine.merge_check(obj, strict)
-
-    def merge(self, section=None, strict=True):
-        """
-        Merges this section with another *section*.
-        See also: :py:attr:`odml.section.BaseSection.link`
-        If section is none, sets the link/include attribute (if _link or
-        _include are set), causing the section to be automatically merged
-        to the referenced section.
-
-        :param section: an odML Section. If section is None, *link* or *include*
-                        will be resolved instead.
-        :param strict: Bool value to indicate whether the attributes of affected
-                       child Properties except their ids and values have to be identical
-                       to be merged. Default is True.
-        """
-        if section is None:
-            # for the high level interface
-            if self._link is not None:
-                self.link = self._link
-            elif self._include is not None:
-                self.include = self._include
-            return
-
-        # Check all the way down the tree if the destination source and
-        # its children can be merged with self and its children since
-        # there is no rollback in case of a downstream merge error.
-        self.merge_check(section, strict)
-
-        if self.definition is None and section.definition is not None:
-            self.definition = section.definition
-        if self.reference is None and section.reference is not None:
-            self.reference = section.reference
-
-        for obj in section:
-            mine = self.contains(obj)
-            if mine is not None:
-                mine.merge(obj, strict)
-            else:
-                mine = obj.clone()
-                mine._merged = obj
-                self.append(mine)
-        self._merged = section
-
     @inherit_docstring
     def clean(self):
         if self._merged is not None:
@@ -684,26 +576,4 @@ class BaseSection(base.Sectionable):
             for sec in self.sections:
                 print("{} {} [{}]\n{}[...]".format(child_sec_indent, sec.name,
                                                    sec.type, more_indent))
-
-    def export_leaf(self):
-        """
-        Exports only the path from this section to the root.
-        Include all properties for all sections, but no other subsections.
-
-        :returns: cloned odml tree to the root of the current document.
-        """
-        curr = self
-        par = self
-        child = self
-
-        while curr is not None:
-            par = curr.clone(children=False, keep_id=True)
-            if curr != self:
-                par.append(child)
-            if hasattr(curr, 'properties'):
-                for prop in curr.properties:
-                    par.append(prop.clone(keep_id=True))
-            child = par
-            curr = curr.parent
-
         return par
